@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actividad — Leyes de Newton</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+    svg: { fontCache: 'global', scale: 1.05 },
+    options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" crossorigin="anonymous"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap');
+
+:root {
+  --ink:    #2d1b0e;
+  --paper:  #f5f3ff;
+  --cream:  #ede9fe;
+  --rule:   #c4b5fd;
+  --teal:   #4338ca;
+  --teal-lt:#ede9fe;
+  --amber:  #9d174d;
+  --amber-lt:#fff1f2;
+  --red:    #b91c1c;
+  --red-lt: #fef2f2;
+  --green:  #15803d;
+  --green-lt:#f0fdf4;
+  --blue:   #7c3aed;
+  --blue-lt:#f5f3ff;
+  --muted:  #6b7280;
+  --border: #c4b5fd;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle ruled-paper texture */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 27px,
+    rgba(140,120,200,0.1) 28px
+  );
+  pointer-events:none; z-index:0;
+}
+
+.page {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 28px 80px;
+  position: relative; z-index:1;
+}
+
+/* ── TOP HEADER ── */
+.exam-header {
+  border-bottom: 3px double var(--border);
+  padding: 40px 0 24px;
+  margin-bottom: 36px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 16px;
+}
+
+.exam-meta { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.5px; line-height: 2; }
+.exam-meta strong { color: var(--ink); font-weight: 600; }
+
+.exam-title-block { }
+.exam-kicker {
+  font-family: 'Source Serif 4', serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 6px;
+}
+.exam-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.exam-title em { color: var(--teal); font-style: normal; }
+
+.score-badge {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 12px;
+  padding: 14px 20px;
+  text-align: center;
+  min-width: 90px;
+}
+.score-badge .score-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  display: block;
+  line-height: 1;
+}
+.score-badge .score-lbl { font-size: 0.65rem; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.6; }
+
+/* ── INSTRUCTIONS ── */
+.instructions {
+  background: var(--teal-lt);
+  border: 1px solid rgba(67,56,202,0.2);
+  border-left: 4px solid var(--teal);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  margin-bottom: 40px;
+  font-size: 0.88rem;
+  line-height: 1.8;
+  color: #312e81;
+}
+.instructions strong { color: var(--teal); }
+
+/* ── SECTION HEADINGS ── */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid var(--border);
+}
+.section-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--teal);
+  min-width: 36px;
+}
+.section-info h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.section-info p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+.section-points {
+  margin-left: auto;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+/* ── QUESTION CARD ── */
+.q-block {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  transition: box-shadow 0.25s, border-color 0.25s;
+  page-break-inside: avoid;
+}
+.q-block:hover { box-shadow: 0 4px 18px rgba(0,0,0,0.07); }
+.q-block.answered-correct { border-color: var(--green); }
+.q-block.answered-wrong   { border-color: var(--red); }
+
+.q-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid #f0ece4;
+}
+.q-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: white;
+  background: var(--ink);
+  border-radius: 6px;
+  padding: 3px 9px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.q-text {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--ink);
+  flex: 1;
+}
+.q-tag {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.tag-c  { background: var(--teal-lt);  color: var(--teal);  }
+.tag-ap { background: var(--amber-lt); color: var(--amber); }
+.tag-an { background: var(--blue-lt);  color: var(--blue);  }
+
+/* ── OPTIONS ── */
+.q-options {
+  padding: 12px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.opt-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 14px;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'Source Serif 4', serif;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink);
+  transition: all 0.18s;
+  width: 100%;
+}
+.opt-btn:hover:not(:disabled) {
+  background: var(--cream);
+  border-color: var(--teal);
+  transform: translateX(3px);
+}
+.opt-btn:disabled { cursor: default; }
+
+.opt-letter {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--muted);
+  min-width: 18px;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+
+.opt-btn.selected-correct {
+  background: var(--green-lt);
+  border-color: var(--green);
+  color: var(--green);
+}
+.opt-btn.selected-correct .opt-letter { color: var(--green); }
+
+.opt-btn.selected-wrong {
+  background: var(--red-lt);
+  border-color: var(--red);
+  color: var(--red);
+}
+.opt-btn.selected-wrong .opt-letter { color: var(--red); }
+
+.opt-btn.reveal-correct {
+  background: var(--green-lt);
+  border-color: var(--green);
+  color: var(--green);
+  opacity: 0.85;
+}
+.opt-btn.reveal-correct .opt-letter { color: var(--green); }
+
+/* ── FEEDBACK STRIP ── */
+.q-feedback {
+  display: none;
+  padding: 12px 20px;
+  border-top: 1px solid #f0ece4;
+  font-size: 0.83rem;
+  line-height: 1.7;
+  gap: 10px;
+  align-items: flex-start;
+}
+.q-feedback.show { display: flex; }
+.q-feedback.fb-correct { background: var(--green-lt); color: #14532d; border-top-color: #bbf7d0; }
+.q-feedback.fb-wrong   { background: var(--red-lt);   color: #7f1d1d; border-top-color: #fecaca; }
+.fb-icon { font-size: 1rem; flex-shrink:0; margin-top:1px; }
+.fb-text strong { font-weight: 600; }
+
+/* ── APPLICATION EXERCISES ── */
+.exercise-block {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 28px;
+  overflow: hidden;
+}
+
+.ex-header {
+  background: var(--ink);
+  color: white;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ex-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--teal);
+  min-width: 28px;
+}
+.ex-title { font-size: 0.88rem; font-weight: 600; letter-spacing: 0.3px; flex:1; }
+.ex-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  background: rgba(255,255,255,0.12);
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+
+.ex-body { padding: 20px; }
+
+.ex-given {
+  background: var(--cream);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+  line-height: 1.9;
+  border-left: 3px solid var(--amber);
+}
+.ex-given .given-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 8px;
+}
+
+.ex-question {
+  font-size: 0.93rem;
+  line-height: 1.7;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+.ex-question strong { color: var(--teal); }
+
+/* Options for exercises (4 choices) */
+.ex-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ex-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-family: 'Source Serif 4', serif;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  transition: all 0.18s;
+  text-align: left;
+  width: 100%;
+}
+.ex-opt:hover:not(:disabled) { background: var(--cream); border-color: var(--teal); }
+.ex-opt:disabled { cursor:default; }
+.ex-opt-ltr {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--muted);
+  flex-shrink:0;
+}
+.ex-opt.sel-correct { background: var(--green-lt); border-color: var(--green); color: var(--green); }
+.ex-opt.sel-correct .ex-opt-ltr { color: var(--green); }
+.ex-opt.sel-wrong   { background: var(--red-lt);   border-color: var(--red);   color: var(--red);   }
+.ex-opt.sel-wrong .ex-opt-ltr   { color: var(--red); }
+.ex-opt.rev-correct { background: var(--green-lt); border-color: var(--green); color: var(--green); opacity:0.85; }
+.ex-opt.rev-correct .ex-opt-ltr { color: var(--green); }
+
+/* Solution reveal */
+.solution-panel {
+  display: none;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  padding: 16px 18px;
+  font-size: 0.86rem;
+  line-height: 2;
+  color: #14532d;
+}
+.solution-panel.show { display: block; }
+.solution-panel .sol-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 10px;
+}
+.solution-step {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 3px 0;
+  border-bottom: 1px dashed #bbf7d0;
+}
+.solution-step:last-child { border-bottom: none; }
+.sol-step-lbl {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--green);
+  min-width: 80px;
+  flex-shrink: 0;
+}
+
+/* ── PROGRESS BAR ── */
+.progress-bar-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(247,244,238,0.95);
+  backdrop-filter: blur(6px);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 36px;
+}
+.progress-inner {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: var(--cream);
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), #2dd4bf);
+  border-radius: 3px;
+  width: 0%;
+  transition: width 0.4s ease;
+}
+.progress-text {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+  min-width: 80px;
+  text-align: right;
+}
+
+/* ── RESULTS PANEL ── */
+.results-panel {
+  display: none;
+  background: white;
+  border: 2px solid var(--teal);
+  border-radius: 14px;
+  padding: 32px;
+  margin: 40px 0;
+  text-align: center;
+}
+.results-panel.show { display: block; }
+.results-grade {
+  font-family: 'Playfair Display', serif;
+  font-size: 5rem;
+  font-weight: 900;
+  color: var(--teal);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.results-label {
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.results-breakdown {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 14px;
+  margin-top: 20px;
+}
+.rb-item {
+  background: var(--cream);
+  border-radius: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+}
+.rb-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.rb-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.results-msg {
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-top: 16px;
+  font-style: italic;
+  line-height: 1.7;
+}
+
+/* ── SUBMIT BTN ── */
+.submit-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  margin-bottom: 36px;
+}
+.btn-submit {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 8px;
+  padding: 13px 32px;
+  font-family: 'Source Serif 4', serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  letter-spacing: 0.3px;
+}
+.btn-submit:hover { background: #2d2d4e; transform: translateY(-1px); }
+.btn-submit:disabled { opacity:0.4; cursor:default; transform:none; }
+
+/* ── DIVIDER ── */
+.section-spacer { margin: 48px 0 36px; }
+
+/* ── FOOTER ── */
+.exam-footer {
+  border-top: 1px solid var(--border);
+  padding: 20px 0 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 20px;
+}
+
+/* MathJax color */
+mjx-container { color: inherit !important; }
+mjx-container[display="true"] { display:block!important; text-align:center; }
+
+@media (max-width:600px) {
+  .exam-header { grid-template-columns:1fr; }
+  .ex-opts { grid-template-columns:1fr; }
+  .results-breakdown { grid-template-columns:1fr; }
+  .score-badge { display:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar-wrap">
+  <div class="progress-inner">
+    <span style="font-size:0.72rem;font-weight:600;color:var(--muted);white-space:nowrap;">Progreso</span>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+    <span class="progress-text" id="prog-text">0 / 15 respondidas</span>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- EXAM HEADER -->
+  <div class="exam-header">
+    <div class="exam-title-block">
+      <div class="exam-kicker">Física · Grado 6 · Mecánica Clásica</div>
+      <h1 class="exam-title">Actividad de Evaluación<br><em>Leyes de Newton</em></h1>
+    </div>
+    <div>
+      <div class="exam-meta">
+        <div><strong>Nombre:</strong> ________________________________</div>
+        <div><strong>Fecha:</strong> _______________ &nbsp; <strong>Período:</strong> ______</div>
+        <div><strong>Total de puntos:</strong> 30 pts &nbsp;|&nbsp; <strong>Tiempo:</strong> 45 min</div>
+      </div>
+    </div>
+    <div class="score-badge">
+      <span class="score-num" id="live-score">0</span>
+      <span class="score-lbl">/ 30 pts</span>
+    </div>
+  </div>
+
+  <!-- INSTRUCTIONS -->
+  <div class="instructions">
+    <strong>Instrucciones:</strong> Lee cada pregunta con atención. Selecciona <strong>una única respuesta correcta</strong> por pregunta.
+    En la Sección II, resuelve el ejercicio paso a paso antes de seleccionar tu respuesta.
+    Usa \(g = 9{,}8\,\text{m/s}^2\) donde sea necesario. Al finalizar, presiona <em>"Verificar y calificar"</em> para ver tu puntaje y las soluciones detalladas.
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SECCIÓN I — SELECCIÓN MÚLTIPLE CONCEPTUAL
+  ══════════════════════════════════════════ -->
+  <div class="section-head">
+    <span class="section-num">I</span>
+    <div class="section-info">
+      <h2>Selección Múltiple — Comprensión Conceptual</h2>
+      <p>Selecciona la única respuesta correcta. Cada pregunta vale 1 punto.</p>
+    </div>
+    <span class="section-points">10 preguntas · 10 pts</span>
+  </div>
+
+  <!-- Q1 -->
+  <div class="q-block" id="qb1">
+    <div class="q-header">
+      <span class="q-num">1</span>
+      <div class="q-text">Un objeto se mueve a velocidad constante de \(15\,\text{m/s}\) en línea recta. ¿Cuál es la fuerza neta que actúa sobre él?</div>
+      <span class="q-tag tag-c">Ley I</span>
+    </div>
+    <div class="q-options">
+      <button class="opt-btn" onclick="selectOpt(this,'qb1',false)"><span class="opt-letter">a)</span> \(15\,\text{N}\) en la dirección del movimiento</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb1',false)"><span class="opt-letter">b)</span> Una fuerza positiva que mantiene la velocidad</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb1',true)"><span class="opt-letter">c)</span> Cero — la fuerza neta es \(\vec{F}_{neta} = \vec{0}\)</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb1',false)"><span class="opt-letter">d)</span> Depende de la masa del objeto</button>
+    </div>
+    <div class="q-feedback" id="fbqb1">
+      <span class="fb-icon"></span>
+      <div class="fb-text"></div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-block" id="qb2">
+    <div class="q-header">
+      <span class="q-num">2</span>
+      <div class="q-text">Un camión y una motocicleta viajan a la misma velocidad. Al frenar con la misma fuerza, ¿cuál se detiene primero? Explica con base en la Segunda Ley.</div>
+      <span class="q-tag tag-c">Ley II</span>
+    </div>
+    <div class="q-options">
+      <button class="opt-btn" onclick="selectOpt(this,'qb2',false)"><span class="opt-letter">a)</span> El camión, porque tiene mayor fuerza de inercia</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb2',true)"><span class="opt-letter">b)</span> La motocicleta, porque tiene menor masa y por tanto mayor desaceleración: \(a = F/m\)</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb2',false)"><span class="opt-letter">c)</span> Los dos se detienen al mismo tiempo, la masa no importa</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb2',false)"><span class="opt-letter">d)</span> El camión, porque su peso genera más fricción</button>
+    </div>
+    <div class="q-feedback" id="fbqb2"><span class="fb-icon"></span><div class="fb-text"></div></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-block" id="qb3">
+    <div class="q-header">
+      <span class="q-num">3</span>
+      <div class="q-text">Un nadador empuja la pared de la piscina con sus pies y sale disparado hacia adelante. ¿Qué ley de Newton explica directamente este fenómeno?</div>
+      <span class="q-tag tag-c">Ley III</span>
+    </div>
+    <div class="q-options">
+      <button class="opt-btn" onclick="selectOpt(this,'qb3',false)"><span class="opt-letter">a)</span> Primera Ley — el cuerpo mantiene su estado de reposo</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb3',false)"><span class="opt-letter">b)</span> Segunda Ley — la fuerza neta produce la aceleración</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb3',true)"><span class="opt-letter">c)</span> Tercera Ley — la pared ejerce sobre el nadador una fuerza igual y opuesta</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb3',false)"><span class="opt-letter">d)</span> Ley de gravitación universal</button>
+    </div>
+    <div class="q-feedback" id="fbqb3"><span class="fb-icon"></span><div class="fb-text"></div></div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-block" id="qb4">
+    <div class="q-header">
+      <span class="q-num">4</span>
+      <div class="q-text">Un libro reposa sobre una mesa. El libro ejerce una fuerza hacia abajo sobre la mesa. ¿Cuál es la fuerza de reacción según la Tercera Ley?</div>
+      <span class="q-tag tag-c">Ley III</span>
+    </div>
+    <div class="q-options">
+      <button class="opt-btn" onclick="selectOpt(this,'qb4',false)"><span class="opt-letter">a)</span> El peso del libro ejercido por la gravedad terrestre</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb4',true)"><span class="opt-letter">b)</span> La fuerza que la mesa ejerce hacia arriba sobre el libro (fuerza normal)</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb4',false)"><span class="opt-letter">c)</span> La fricción entre el libro y la mesa</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb4',false)"><span class="opt-letter">d)</span> No existe fuerza de reacción porque el libro está en reposo</button>
+    </div>
+    <div class="q-feedback" id="fbqb4"><span class="fb-icon"></span><div class="fb-text"></div></div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-block" id="qb5">
+    <div class="q-header">
+      <span class="q-num">5</span>
+      <div class="q-text">¿Cuál de las siguientes afirmaciones sobre la inercia es <strong>correcta</strong>?</div>
+      <span class="q-tag tag-c">Ley I</span>
+    </div>
+    <div class="q-options">
+      <button class="opt-btn" onclick="selectOpt(this,'qb5',false)"><span class="opt-letter">a)</span> La inercia es una fuerza que actúa sobre los cuerpos en movimiento</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb5',false)"><span class="opt-letter">b)</span> Un objeto más liviano tiene mayor inercia que uno pesado</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb5',true)"><span class="opt-letter">c)</span> La inercia es la propiedad de los cuerpos de resistir cambios en su estado de movimiento; es proporcional a la masa</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb5',false)"><span class="opt-letter">d)</span> La inercia solo aplica a objetos en reposo, no en movimiento</button>
+    </div>
+    <div class="q-feedback" id="fbqb5"><span class="fb-icon"></span><div class="fb-text"></div></div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-block" id="qb6">
+    <div class="q-header">
+      <span class="q-num">6</span>
+      <div class="q-text">Se aplica una fuerza \(F\) sobre un objeto de masa \(m\) y se produce una aceleración \(a\). Si se duplica la fuerza y se triplica la masa, ¿cuál es la nueva aceleración en términos de \(a\)?</div>
+      <span class="q-tag tag-an">Análisis</span>
+    </div>
+    <div class="q-options">
+      <button class="opt-btn" onclick="selectOpt(this,'qb6',false)"><span class="opt-letter">a)</span> \(6a\)</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb6',true)"><span class="opt-letter">b)</span> \(\dfrac{2}{3}\,a\)</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb6',false)"><span class="opt-letter">c)</span> \(2a\)</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb6',false)"><span class="opt-letter">d)</span> \(\dfrac{1}{3}\,a\)</button>
+    </div>
+    <div class="q-feedback" id="fbqb6"><span class="fb-icon"></span><div class="fb-text"></div></div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q-block" id="qb7">
+    <div class="q-header">
+      <span class="q-num">7</span>
+      <div class="q-text">En el espacio exterior, lejos de cualquier astro, un astronauta lanza un objeto. ¿Qué ocurrirá con ese objeto si no actúa ninguna fuerza sobre él?</div>
+      <span class="q-tag tag-c">Ley I</span>
+    </div>
+    <div class="q-options">
+      <button class="opt-btn" onclick="selectOpt(this,'qb7',false)"><span class="opt-letter">a)</span> Se detendrá gradualmente porque no hay aire que lo soporte</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb7',false)"><span class="opt-letter">b)</span> Acelerará indefinidamente debido a la gravedad</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb7',true)"><span class="opt-letter">c)</span> Se moverá en línea recta a velocidad constante indefinidamente</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb7',false)"><span class="opt-letter">d)</span> Realizará un movimiento circular alrededor del punto de lanzamiento</button>
+    </div>
+    <div class="q-feedback" id="fbqb7"><span class="fb-icon"></span><div class="fb-text"></div></div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="q-block" id="qb8">
+    <div class="q-header">
+      <span class="q-num">8</span>
+      <div class="q-text">Las fuerzas de acción y reacción de la Tercera Ley de Newton:</div>
+      <span class="q-tag tag-c">Ley III</span>
+    </div>
+    <div class="q-options">
+      <button class="opt-btn" onclick="selectOpt(this,'qb8',false)"><span class="opt-letter">a)</span> Actúan sobre el mismo objeto y se cancelan entre sí</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb8',false)"><span class="opt-letter">b)</span> Tienen la misma dirección y sentido</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb8',true)"><span class="opt-letter">c)</span> Actúan sobre objetos diferentes, son iguales en magnitud y opuestas en dirección</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb8',false)"><span class="opt-letter">d)</span> Solo ocurren cuando los objetos están en reposo</button>
+    </div>
+    <div class="q-feedback" id="fbqb8"><span class="fb-icon"></span><div class="fb-text"></div></div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q-block" id="qb9">
+    <div class="q-header">
+      <span class="q-num">9</span>
+      <div class="q-text">Un jugador de fútbol patea un balón con una fuerza de \(80\,\text{N}\) durante \(0{,}1\,\text{s}\). ¿Cuál de las siguientes opciones describe correctamente la fuerza que el balón ejerce sobre el pie del jugador?</div>
+      <span class="q-tag tag-ap">Aplicación</span>
+    </div>
+    <div class="q-options">
+      <button class="opt-btn" onclick="selectOpt(this,'qb9',false)"><span class="opt-letter">a)</span> \(0\,\text{N}\), porque el balón es el objeto pasivo</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb9',false)"><span class="opt-letter">b)</span> \(40\,\text{N}\) en la misma dirección del pie</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb9',true)"><span class="opt-letter">c)</span> \(80\,\text{N}\) en dirección opuesta al movimiento del pie</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb9',false)"><span class="opt-letter">d)</span> \(160\,\text{N}\) en dirección contraria, porque el balón rebota</button>
+    </div>
+    <div class="q-feedback" id="fbqb9"><span class="fb-icon"></span><div class="fb-text"></div></div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="q-block" id="qb10">
+    <div class="q-header">
+      <span class="q-num">10</span>
+      <div class="q-text">¿Cuál es la unidad correcta de la fuerza en el Sistema Internacional (SI) y a qué es equivalente?</div>
+      <span class="q-tag tag-c">Conceptual</span>
+    </div>
+    <div class="q-options">
+      <button class="opt-btn" onclick="selectOpt(this,'qb10',false)"><span class="opt-letter">a)</span> Joule (J) = kg · m²/s²</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb10',true)"><span class="opt-letter">b)</span> Newton (N) = \(\text{kg} \cdot \text{m/s}^2\)</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb10',false)"><span class="opt-letter">c)</span> Pascal (Pa) = N/m²</button>
+      <button class="opt-btn" onclick="selectOpt(this,'qb10',false)"><span class="opt-letter">d)</span> Watt (W) = J/s</button>
+    </div>
+    <div class="q-feedback" id="fbqb10"><span class="fb-icon"></span><div class="fb-text"></div></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SECCIÓN II — EJERCICIOS DE APLICACIÓN
+  ══════════════════════════════════════════ -->
+  <div class="section-spacer"></div>
+  <div class="section-head">
+    <span class="section-num">II</span>
+    <div class="section-info">
+      <h2>Ejercicios de Aplicación Numérica</h2>
+      <p>Resuelve cada ejercicio y selecciona la respuesta correcta. Cada ejercicio vale 4 puntos.</p>
+    </div>
+    <span class="section-points">5 ejercicios · 20 pts</span>
+  </div>
+
+  <!-- EX 1 -->
+  <div class="exercise-block" id="exb1">
+    <div class="ex-header">
+      <span class="ex-num">E1</span>
+      <span class="ex-title">Fuerza neta y aceleración — Segunda Ley</span>
+      <span class="ex-badge">4 pts</span>
+    </div>
+    <div class="ex-body">
+      <div class="ex-given">
+        <div class="given-title">📋 Datos del problema</div>
+        Un automóvil de \(m = 1\,200\,\text{kg}\) parte del reposo. El motor ejerce una fuerza de tracción de \(F_T = 4\,800\,\text{N}\) hacia adelante. La fricción opone una fuerza \(f = 600\,\text{N}\).
+      </div>
+      <div class="ex-question"><strong>¿Cuál es la aceleración del automóvil?</strong></div>
+      <div class="ex-opts">
+        <button class="ex-opt" onclick="selectEx(this,'exb1',false)"><span class="ex-opt-ltr">a)</span> \(5{,}0\,\text{m/s}^2\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb1',false)"><span class="ex-opt-ltr">b)</span> \(4{,}0\,\text{m/s}^2\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb1',true)"><span class="ex-opt-ltr">c)</span> \(3{,}5\,\text{m/s}^2\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb1',false)"><span class="ex-opt-ltr">d)</span> \(0{,}5\,\text{m/s}^2\)</button>
+      </div>
+      <div class="solution-panel" id="solexb1">
+        <div class="sol-title">✓ Solución paso a paso</div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Paso 1</span>
+          <span>Fuerza neta: \(\displaystyle F_{neta} = F_T - f = 4\,800\,\text{N} - 600\,\text{N} = 4\,200\,\text{N}\)</span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Paso 2</span>
+          <span>Aplicar Segunda Ley: \(\displaystyle a = \frac{F_{neta}}{m} = \frac{4\,200\,\text{N}}{1\,200\,\text{kg}}\)</span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Resultado</span>
+          <span>\(\displaystyle \boxed{a = 3{,}5\,\text{m/s}^2}\) → Opción <strong>c)</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EX 2 -->
+  <div class="exercise-block" id="exb2">
+    <div class="ex-header">
+      <span class="ex-num">E2</span>
+      <span class="ex-title">Peso y masa — Gravedad</span>
+      <span class="ex-badge">4 pts</span>
+    </div>
+    <div class="ex-body">
+      <div class="ex-given">
+        <div class="given-title">📋 Datos del problema</div>
+        Un estudiante tiene una masa de \(m = 55\,\text{kg}\). La aceleración gravitacional es \(g = 9{,}8\,\text{m/s}^2\).
+      </div>
+      <div class="ex-question"><strong>¿Cuál es el peso \(W\) del estudiante en Newtons?</strong></div>
+      <div class="ex-opts">
+        <button class="ex-opt" onclick="selectEx(this,'exb2',false)"><span class="ex-opt-ltr">a)</span> \(55\,\text{N}\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb2',true)"><span class="ex-opt-ltr">b)</span> \(539\,\text{N}\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb2',false)"><span class="ex-opt-ltr">c)</span> \(5{,}61\,\text{N}\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb2',false)"><span class="ex-opt-ltr">d)</span> \(560{,}2\,\text{N}\)</button>
+      </div>
+      <div class="solution-panel" id="solexb2">
+        <div class="sol-title">✓ Solución paso a paso</div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Fórmula</span>
+          <span>El peso es la fuerza gravitacional: \(W = m \cdot g\)</span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Sustitución</span>
+          <span>\(W = 55\,\text{kg} \times 9{,}8\,\text{m/s}^2\)</span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Resultado</span>
+          <span>\(\displaystyle \boxed{W = 539\,\text{N}}\) → Opción <strong>b)</strong></span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Nota</span>
+          <span>Masa ≠ Peso. La masa (\(55\,\text{kg}\)) es constante; el peso varía según \(g\).</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EX 3 -->
+  <div class="exercise-block" id="exb3">
+    <div class="ex-header">
+      <span class="ex-num">E3</span>
+      <span class="ex-title">Cálculo de masa desconocida</span>
+      <span class="ex-badge">4 pts</span>
+    </div>
+    <div class="ex-body">
+      <div class="ex-given">
+        <div class="given-title">📋 Datos del problema</div>
+        Una caja es empujada con una fuerza neta de \(F = 180\,\text{N}\) y experimenta una aceleración de \(a = 4{,}5\,\text{m/s}^2\).
+      </div>
+      <div class="ex-question"><strong>¿Cuál es la masa de la caja?</strong></div>
+      <div class="ex-opts">
+        <button class="ex-opt" onclick="selectEx(this,'exb3',false)"><span class="ex-opt-ltr">a)</span> \(810\,\text{kg}\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb3',false)"><span class="ex-opt-ltr">b)</span> \(4{,}5\,\text{kg}\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb3',true)"><span class="ex-opt-ltr">c)</span> \(40\,\text{kg}\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb3',false)"><span class="ex-opt-ltr">d)</span> \(175{,}5\,\text{kg}\)</button>
+      </div>
+      <div class="solution-panel" id="solexb3">
+        <div class="sol-title">✓ Solución paso a paso</div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Fórmula</span>
+          <span>De \(F = ma\) despejamos: \(\displaystyle m = \frac{F}{a}\)</span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Sustitución</span>
+          <span>\(\displaystyle m = \frac{180\,\text{N}}{4{,}5\,\text{m/s}^2}\)</span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Resultado</span>
+          <span>\(\displaystyle \boxed{m = 40\,\text{kg}}\) → Opción <strong>c)</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EX 4 -->
+  <div class="exercise-block" id="exb4">
+    <div class="ex-header">
+      <span class="ex-num">E4</span>
+      <span class="ex-title">Fuerzas en equilibrio — Tercera Ley + Primera Ley</span>
+      <span class="ex-badge">4 pts</span>
+    </div>
+    <div class="ex-body">
+      <div class="ex-given">
+        <div class="given-title">📋 Datos del problema</div>
+        Una lámpara de \(m = 2\,\text{kg}\) cuelga del techo mediante un cable. \(g = 9{,}8\,\text{m/s}^2\).
+      </div>
+      <div class="ex-question"><strong>¿Cuál es la tensión \(T\) en el cable si la lámpara está en reposo?</strong></div>
+      <div class="ex-opts">
+        <button class="ex-opt" onclick="selectEx(this,'exb4',false)"><span class="ex-opt-ltr">a)</span> \(0\,\text{N}\), porque está en reposo</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb4',false)"><span class="ex-opt-ltr">b)</span> \(2\,\text{N}\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb4',true)"><span class="ex-opt-ltr">c)</span> \(19{,}6\,\text{N}\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb4',false)"><span class="ex-opt-ltr">d)</span> \(9{,}8\,\text{N}\)</button>
+      </div>
+      <div class="solution-panel" id="solexb4">
+        <div class="sol-title">✓ Solución paso a paso</div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Condición</span>
+          <span>Reposo → \(\sum\vec{F} = \vec{0}\) → \(T - W = 0\) → \(T = W\)</span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Peso</span>
+          <span>\(W = m \cdot g = 2\,\text{kg} \times 9{,}8\,\text{m/s}^2 = 19{,}6\,\text{N}\)</span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Resultado</span>
+          <span>\(\displaystyle \boxed{T = 19{,}6\,\text{N}}\) → Opción <strong>c)</strong></span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">3ª Ley</span>
+          <span>El cable jala la lámpara hacia arriba con \(19{,}6\,\text{N}\); la lámpara jala el cable hacia abajo con \(19{,}6\,\text{N}\) (par acción-reacción).</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EX 5 -->
+  <div class="exercise-block" id="exb5">
+    <div class="ex-header">
+      <span class="ex-num">E5</span>
+      <span class="ex-title">Problema integrador — Las tres leyes</span>
+      <span class="ex-badge">4 pts</span>
+    </div>
+    <div class="ex-body">
+      <div class="ex-given">
+        <div class="given-title">📋 Datos del problema</div>
+        Un cohete de juguete tiene masa \(m = 0{,}5\,\text{kg}\). Sus motores generan una fuerza de empuje \(F_E = 12\,\text{N}\) hacia arriba. El peso del cohete es \(W = mg\). \(g = 9{,}8\,\text{m/s}^2\).
+      </div>
+      <div class="ex-question"><strong>¿Cuál es la aceleración neta del cohete hacia arriba en el momento del lanzamiento?</strong></div>
+      <div class="ex-opts">
+        <button class="ex-opt" onclick="selectEx(this,'exb5',false)"><span class="ex-opt-ltr">a)</span> \(24\,\text{m/s}^2\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb5',false)"><span class="ex-opt-ltr">b)</span> \(9{,}8\,\text{m/s}^2\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb5',false)"><span class="ex-opt-ltr">c)</span> \(12\,\text{m/s}^2\)</button>
+        <button class="ex-opt" onclick="selectEx(this,'exb5',true)"><span class="ex-opt-ltr">d)</span> \(14{,}2\,\text{m/s}^2\)</button>
+      </div>
+      <div class="solution-panel" id="solexb5">
+        <div class="sol-title">✓ Solución paso a paso</div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Paso 1</span>
+          <span>Peso: \(W = m \cdot g = 0{,}5\,\text{kg} \times 9{,}8\,\text{m/s}^2 = 4{,}9\,\text{N}\) (↓)</span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Paso 2</span>
+          <span>Fuerza neta (↑): \(F_{neta} = F_E - W = 12\,\text{N} - 4{,}9\,\text{N} = 7{,}1\,\text{N}\)</span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Paso 3</span>
+          <span>\(\displaystyle a = \frac{F_{neta}}{m} = \frac{7{,}1\,\text{N}}{0{,}5\,\text{kg}}\)</span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">Resultado</span>
+          <span>\(\displaystyle \boxed{a = 14{,}2\,\text{m/s}^2 \uparrow}\) → Opción <strong>d)</strong></span>
+        </div>
+        <div class="solution-step">
+          <span class="sol-step-lbl">3ª Ley</span>
+          <span>Los gases salen hacia abajo (acción) y el cohete sube (reacción) — esta es la fuerza \(F_E\).</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-row">
+    <button class="btn-submit" id="btn-submit" onclick="submitAll()" disabled>
+      Verificar y calificar — 0 / 15 respondidas
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-panel" id="results-panel">
+    <div class="results-grade" id="res-pct">0%</div>
+    <div class="results-label" id="res-label">Resultado final</div>
+    <div class="results-breakdown">
+      <div class="rb-item">
+        <div class="rb-num" id="res-correct">0</div>
+        <div class="rb-lbl">Correctas</div>
+      </div>
+      <div class="rb-item">
+        <div class="rb-num" id="res-wrong">0</div>
+        <div class="rb-lbl">Incorrectas</div>
+      </div>
+      <div class="rb-item">
+        <div class="rb-num" id="res-pts">0 / 30</div>
+        <div class="rb-lbl">Puntos</div>
+      </div>
+    </div>
+    <div class="results-msg" id="res-msg"></div>
+  </div>
+
+  <div class="exam-footer">
+    <span>Física — Mecánica Clásica · Grado 6</span>
+    <span>Leyes de Newton — Isaac Newton (1687) · <em>Philosophiæ Naturalis Principia Mathematica</em></span>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ── State ──
+const TOTAL_Q   = 15;  // 10 conceptual + 5 exercises
+const POINTS_Q  = 1;   // per conceptual question
+const POINTS_EX = 4;   // per exercise
+
+const feedbacks = {
+  qb1:  { correct: '✅ Correcto. Un objeto en movimiento uniforme (velocidad constante, sin cambio de dirección) tiene aceleración nula. Por la 2ª Ley: \\(\\vec{F}_{neta} = m\\vec{a} = m \\cdot \\vec{0} = \\vec{0}\\). No se necesita fuerza para mantener el movimiento, solo para cambiar el estado.', wrong: '❌ Incorrecto. Velocidad constante implica aceleración cero (no hay cambio de velocidad). Por la 2ª Ley \\(F = ma\\), si \\(a = 0\\) entonces \\(F_{neta} = 0\\).' },
+  qb2:  { correct: '✅ Correcto. Por la 2ª Ley: \\(a = F/m\\). Con la misma fuerza de frenado, el vehículo de menor masa (la moto) tiene mayor desaceleración y se detiene antes.', wrong: '❌ Incorrecto. La 2ª Ley establece \\(a = F/m\\): a igual fuerza, menor masa → mayor aceleración (o desaceleración). La motocicleta se detiene primero.' },
+  qb3:  { correct: '✅ Correcto. Tercera Ley: el nadador empuja la pared (acción) → la pared empuja al nadador en sentido contrario (reacción). \\(\\vec{F}_{nadador \\to pared} = -\\vec{F}_{pared \\to nadador}\\)', wrong: '❌ Incorrecto. La Tercera Ley explica este fenómeno: para cada acción hay una reacción igual y opuesta sobre el otro objeto.' },
+  qb4:  { correct: '✅ Correcto. La fuerza normal (\\(\\vec{N}\\)) que la mesa ejerce sobre el libro hacia arriba es la reacción. El par es: libro → mesa (↓) y mesa → libro (↑). Ambas de igual magnitud.', wrong: '❌ Incorrecto. La reacción a la fuerza del libro sobre la mesa es la fuerza normal que la mesa ejerce hacia arriba sobre el libro. El peso es una fuerza diferente (gravitación Tierra-libro).' },
+  qb5:  { correct: '✅ Correcto. La inercia es la tendencia de un cuerpo a mantener su estado de movimiento (reposo o velocidad uniforme). Se cuantifica mediante la masa: mayor masa ↔ mayor inercia.', wrong: '❌ Incorrecto. La inercia NO es una fuerza; es una propiedad de la materia. Es proporcional a la masa: cuanto mayor sea \\(m\\), mayor es la resistencia al cambio.' },
+  qb6:  { correct: '✅ Correcto. Nueva fuerza: \\(2F\\). Nueva masa: \\(3m\\). \\(a\' = \\frac{2F}{3m} = \\frac{2}{3}\\cdot\\frac{F}{m} = \\frac{2}{3}a\\).', wrong: '❌ Incorrecto. \\(a\' = \\frac{2F}{3m} = \\frac{2}{3}\\cdot\\frac{F}{m} = \\frac{2}{3}a\\). Al triplicar la masa el efecto supera al de duplicar la fuerza.' },
+  qb7:  { correct: '✅ Correcto. Primera Ley: sin fuerzas externas netas, un cuerpo en movimiento continúa en línea recta a velocidad constante para siempre. En el espacio no hay fricción ni gravedad significativa.', wrong: '❌ Incorrecto. La Primera Ley establece que sin fuerza neta, el movimiento no cambia. El objeto se moverá en línea recta indefinidamente.' },
+  qb8:  { correct: '✅ Correcto. El par acción-reacción actúa siempre sobre dos objetos distintos, son simultáneas, tienen la misma magnitud (\\(|F_{A\\to B}| = |F_{B\\to A}|\\)) y direcciones opuestas.', wrong: '❌ Incorrecto. Las fuerzas de acción y reacción actúan sobre objetos diferentes (por eso no se cancelan al analizar un solo objeto). Son iguales en módulo y opuestas en dirección.' },
+  qb9:  { correct: '✅ Correcto. Tercera Ley: si el pie ejerce \\(80\\,\\text{N}\\) sobre el balón, el balón ejerce exactamente \\(80\\,\\text{N}\\) en dirección opuesta sobre el pie. \\(\\vec{F}_{pie\\to balón} = -\\vec{F}_{balón\\to pie}\\)', wrong: '❌ Incorrecto. Por la Tercera Ley, la fuerza de reacción tiene el mismo módulo (\\(80\\,\\text{N}\\)) pero dirección opuesta.' },
+  qb10: { correct: '✅ Correcto. El Newton es la unidad SI de fuerza: \\(1\\,\\text{N} = 1\\,\\text{kg}\\cdot\\text{m/s}^2\\), derivada directamente de \\(F = ma\\).', wrong: '❌ Incorrecto. La unidad de fuerza en el SI es el Newton (N), equivalente a \\(\\text{kg}\\cdot\\text{m/s}^2\\) según la 2ª Ley de Newton.' }
+};
+
+const selected  = {};   // qId → {correct: bool, btn: el}
+const exSelected = {}; // exId → {correct: bool, btn: el}
+let submitted = false;
+
+function updateProgress() {
+  const answered = Object.keys(selected).length + Object.keys(exSelected).length;
+  const pct = (answered / TOTAL_Q) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = answered + ' / ' + TOTAL_Q + ' respondidas';
+  const btn = document.getElementById('btn-submit');
+  btn.textContent = 'Verificar y calificar — ' + answered + ' / ' + TOTAL_Q + ' respondidas';
+  btn.disabled = (answered < TOTAL_Q);
+}
+
+function selectOpt(btn, qId, isCorrect) {
+  if (submitted) return;
+  // Deselect previous in same question
+  const block = document.getElementById(qId);
+  block.querySelectorAll('.opt-btn').forEach(b => {
+    b.classList.remove('selected-correct','selected-wrong','pre-selected');
+    b.style.fontWeight = '';
+  });
+  btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+  btn.style.fontWeight = '600';
+  selected[qId] = { correct: isCorrect, btn };
+  updateProgress();
+}
+
+function selectEx(btn, exId, isCorrect) {
+  if (submitted) return;
+  const block = document.getElementById(exId);
+  block.querySelectorAll('.ex-opt').forEach(b => b.classList.remove('sel-correct','sel-wrong'));
+  btn.classList.add(isCorrect ? 'sel-correct' : 'sel-wrong');
+  exSelected[exId] = { correct: isCorrect, btn };
+  updateProgress();
+}
+
+function submitAll() {
+  if (submitted) return;
+  submitted = true;
+  document.getElementById('btn-submit').disabled = true;
+
+  let correct = 0, wrong = 0, pts = 0;
+
+  // Grade conceptual questions
+  ['qb1','qb2','qb3','qb4','qb5','qb6','qb7','qb8','qb9','qb10'].forEach(qId => {
+    const block = document.getElementById(qId);
+    const sel   = selected[qId];
+    block.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+    // Reveal correct answer always
+    block.querySelectorAll('.opt-btn').forEach(b => {
+      const oc = b.getAttribute('onclick') || '';
+      if (oc.includes('true')) b.classList.add('reveal-correct');
+    });
+
+    const fb = document.getElementById('fb' + qId);
+    if (sel && sel.correct) {
+      correct++;
+      pts += POINTS_Q;
+      block.classList.add('answered-correct');
+      fb.className = 'q-feedback show fb-correct';
+      fb.innerHTML = '<span class="fb-icon">✅</span><div class="fb-text">' + feedbacks[qId].correct + '</div>';
+    } else {
+      wrong++;
+      block.classList.add('answered-wrong');
+      fb.className = 'q-feedback show fb-wrong';
+      fb.innerHTML = '<span class="fb-icon">❌</span><div class="fb-text">' + feedbacks[qId].wrong + '</div>';
+    }
+  });
+
+  // Grade exercises
+  ['exb1','exb2','exb3','exb4','exb5'].forEach(exId => {
+    const block = document.getElementById(exId);
+    const sel   = exSelected[exId];
+    block.querySelectorAll('.ex-opt').forEach(b => b.disabled = true);
+
+    // Reveal correct
+    block.querySelectorAll('.ex-opt').forEach(b => {
+      if ((b.getAttribute('onclick') || '').includes('true')) b.classList.add('rev-correct');
+    });
+
+    const sol = document.getElementById('sol' + exId);
+    sol.classList.add('show');
+
+    if (sel && sel.correct) { correct++; pts += POINTS_EX; }
+    else wrong++;
+  });
+
+  // Update score badge
+  document.getElementById('live-score').textContent = pts;
+
+  // Show results panel
+  const total = 30;
+  const pct   = Math.round((pts / total) * 100);
+  document.getElementById('res-pct').textContent     = pct + '%';
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent   = wrong;
+  document.getElementById('res-pts').textContent     = pts + ' / ' + total;
+
+  let label, msg;
+  if (pct >= 90)      { label = '¡Excelente dominio! 🏆'; msg = 'Comprendes muy bien las tres leyes de Newton. ¡Sigue así!'; }
+  else if (pct >= 70) { label = '¡Buen trabajo! 👍';       msg = 'Tienes una comprensión sólida. Repasa los ejercicios que fallaste para reforzar los conceptos.'; }
+  else if (pct >= 50) { label = 'En progreso 📚';           msg = 'Vas por buen camino, pero necesitas repasar especialmente los ejercicios numéricos y la Segunda Ley.'; }
+  else                { label = 'Necesita refuerzo 📖';     msg = 'Te recomendamos revisar nuevamente la lección completa y practicar los ejercicios de aplicación.'; }
+
+  document.getElementById('res-label').textContent = label;
+  document.getElementById('res-msg').textContent   = msg;
+  document.getElementById('results-panel').classList.add('show');
+
+  // Re-typeset MathJax for all newly revealed content
+  if (window.MathJax) {
+    MathJax.typesetPromise([
+      document.getElementById('results-panel'),
+      ...document.querySelectorAll('.q-feedback'),
+      ...document.querySelectorAll('.solution-panel')
+    ]);
+  }
+
+  document.getElementById('results-panel').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+</script>
+</body>
+</html>
